@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shopping Store</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>🛍️ Shopping Store</h1>
+
+<div class="categories">
+  <button onclick="showCategory('cosmetics')">💄 Cosmetics</button>
+  <button onclick="showCategory('shoes')">👟 Shoes</button>
+  <button onclick="showCategory('bags')">🎒 Bags</button>
+  <button onclick="showCategory('clothes')">👗 Clothes</button>
+</div>
+
+<div id="products" class="products"></div>
+
+<div class="cart">
+  <h2>Cart 🛒</h2>
+  <ul id="cartList"></ul>
+  <h3>Total: ₹<span id="total">0</span></h3>
+
+  <h3>Order Details</h3>
+
+  <input id="name" placeholder="Name"><br><br>
+  <input id="address" placeholder="Address"><br><br>
+  <input id="phone" placeholder="Phone"><br><br>
+
+  <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<script>
+const data = {
+  cosmetics: [
+    { name: "Lipstick", price: 300, img: "images/lipstick.jpg" },
+    { name: "Eyeliner", price: 200, img: "images/eyeliner.jpg" },
+    { name: "Eyeshadow", price: 400, img: "images/eyeshadow.jpg" },
+    { name: "Blush", price: 250, img: "images/blush.jpg" }
+  ],
+
+  shoes: [
+    { name: "Heels", price: 1200, img: "images/heels.jpg" },
+    { name: "Boots", price: 1500, img: "images/boots.jpg" },
+    { name: "Sneakers", price: 1000, img: "images/sneakers.jpg" },
+    { name: "Loafers", price: 900, img: "images/loafers.jpg" }
+  ],
+
+  bags: [
+    { name: "Handbag", price: 800, img: "images/handbag.jpg" },
+    { name: "Clutch", price: 600, img: "images/clutch.jpg" },
+    { name: "Backpack", price: 1000, img: "images/backpack.jpg" },
+    { name: "Side Bag", price: 700, img: "images/sidebag.jpg" }
+  ],
+
+  clothes: [
+    { name: "Gown", price: 2000, img: "images/gown.jpg" },
+    { name: "Lehenga", price: 3000, img: "images/lehenga.jpg" },
+    { name: "Shirt", price: 800, img: "images/shirt.jpg" },
+    { name: "Jeans", price: 1200, img: "images/jeans.jpg" }
+  ]
+};
+
+let cart = [];
+
+function showCategory(category) {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+
+  data[category].forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <img src="${item.img}">
+      <h3>${item.name}</h3>
+      <p>₹${item.price}</p>
+      <button onclick="addToCart('${item.name}', ${item.price})">Add</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  displayCart();
+}
+
+function displayCart() {
+  const list = document.getElementById("cartList");
+  const totalSpan = document.getElementById("total");
+
+  list.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    const li = document.createElement("li");
+    li.innerHTML = `${item.name} - ₹${item.price}`;
+    list.appendChild(li);
+    total += item.price;
+  });
+
+  totalSpan.textContent = total;
+}
+
+async function placeOrder() {
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  const name = document.getElementById("name").value;
+  const address = document.getElementById("address").value;
+  const phone = document.getElementById("phone").value;
+
+  const total = cart.reduce((sum, item) => sum + item.price, 0);
+
+  const order = {
+    name,
+    address,
+    phone,
+    items: cart,
+    total
+  };
+
+  const res = await fetch("/order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order)
+  });
+
+  const data = await res.json();
+
+  alert(data.message);
+
+  cart = [];
+  displayCart();
+}
+</script>
+
+</body>
+</html>
